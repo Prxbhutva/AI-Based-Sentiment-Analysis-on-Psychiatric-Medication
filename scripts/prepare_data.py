@@ -16,7 +16,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from medsent.data import LABELS, load_drugscom  # noqa: E402
 
-UCI_URL = "https://archive.ics.uci.edu/static/public/462/drug+review+dataset+drugs+com.zip"
+UCI_URLS = [
+    "https://archive.ics.uci.edu/ml/machine-learning-databases/00462/drugsCom_raw.zip",
+    "https://archive.ics.uci.edu/static/public/462/drug+review+dataset+drugs+com.zip",
+]
 
 
 def main():
@@ -27,9 +30,16 @@ def main():
     raw = Path("data/raw"); raw.mkdir(parents=True, exist_ok=True)
     paths = a.tsv
     if not paths:
-        print(f"downloading {UCI_URL} ...")
-        with urllib.request.urlopen(UCI_URL) as r:
-            zipfile.ZipFile(io.BytesIO(r.read())).extractall(raw)
+        for url in UCI_URLS:
+            try:
+                print(f"downloading {url} ...")
+                with urllib.request.urlopen(url) as r:
+                    zipfile.ZipFile(io.BytesIO(r.read())).extractall(raw)
+                break
+            except Exception as e:                      # try the next mirror
+                print(f"  failed: {e}")
+        else:
+            sys.exit("download failed; fetch drugsCom_raw.zip manually and pass --tsv")
         paths = sorted(str(p) for p in raw.rglob("drugsCom*_raw.tsv"))
     df = load_drugscom(paths)
     cols = ["review", "label", "rating", "drugName", "condition", "date", "usefulCount"]
