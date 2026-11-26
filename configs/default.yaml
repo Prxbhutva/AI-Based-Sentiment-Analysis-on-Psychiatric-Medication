@@ -1,0 +1,38 @@
+# Hyper-parameters taken from Section 3 of the paper.
+data:
+  path: data/raw/drugs_psych.csv      # produced by scripts/prepare_data.py
+  text_col: review
+  label_col: label
+  max_segment_words: 200              # "text segmentation for long sentences"
+
+roberta:
+  model_name: roberta-base            # 768-d hidden size, as in the paper
+  epochs: 5
+  batch_size: 16
+  lr: 2.0e-5
+  weight_decay: 0.01
+  max_length: 256
+  warmup_ratio: 0.06
+
+features:
+  tfidf_max_features: 20000
+  tfidf_ngram_range: [1, 3]           # unigrams, bigrams, trigrams
+  pca_components: 100                 # 768-d embeddings -> top 100
+
+xgboost:
+  n_estimators: 1000
+  max_depth: 6
+  learning_rate: 0.1
+  early_stopping_rounds: 50
+  subsample: 0.9
+  colsample_bytree: 0.8
+
+ensemble:
+  mode: weighted                      # weighted = meta-LR + confidence-weighted voting; stacking = meta-LR only
+  optuna_trials: 60                   # Bayesian optimisation (TPE) of ensemble weights
+  high_conf_threshold: 0.85           # high-confidence predictions get more weight
+
+cv:
+  n_folds: 5
+  inner_val_size: 0.15                # held-out slice of each training fold for early stopping + meta-learner
+  seed: 42

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+data/raw/
+data/*.tsv
+data/*.csv
+!data/sample_reviews.csv
+outputs/
+runs/
+*.pt
+*.bin
+*.safetensors

@@ -1,0 +1,14 @@
+torch>=2.1
+transformers>=4.40
+xgboost>=2.0
+scikit-learn>=1.3
+pandas>=2.0
+numpy>=1.24
+vaderSentiment>=3.3.2
+textblob>=0.17
+emoji>=2.8
+optuna>=3.4
+matplotlib>=3.7
+pyyaml>=6.0
+tabulate
+praw>=7.7        # optional, only for scripts/collect_reddit.py
